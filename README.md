@@ -31,7 +31,7 @@ otherwise local development uses in-memory storage.
 
    Open the URL printed by Vite (normally `http://localhost:5173`).
 
-The API creates the `doctor_profiles`, `app_users`, and `appointments` tables and the
+The API creates the `doctor_profiles`, `app_users`, and `app_appointments` tables and the
 active-slot uniqueness index at startup. It syncs the sample doctor fixtures
 into PostgreSQL on startup. Without `DATABASE_URL`, the API uses temporary
 in-memory data and the same doctor fixtures.

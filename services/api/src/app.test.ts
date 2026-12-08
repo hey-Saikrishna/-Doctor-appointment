@@ -21,6 +21,12 @@ beforeEach(async () => {
   tokenTwo = await signup("Sam Patient", "sam@example.com");
 });
 
+describe("health checks", () => {
+  it("returns a healthy response at the API root", async () => {
+    await request(app).get("/").expect(200, { status: "ok" });
+  });
+});
+
 describe("authentication and authorization", () => {
   it("hashes passwords, signs in, and revokes a session on logout", async () => {
     const login = await request(app).post("/api/auth/login").send({ email: "alex@example.com", password });

@@ -110,13 +110,13 @@ export async function createUser(user: User): Promise<void> {
 
 export async function listAppointments(): Promise<Appointment[]> {
   if (!pool) return [...store.appointments.values()];
-  const result = await pool.query<AppointmentRow>("SELECT * FROM appointments");
+  const result = await pool.query<AppointmentRow>("SELECT * FROM app_appointments");
   return result.rows.map(mapAppointment);
 }
 
 export async function findAppointment(id: string): Promise<Appointment | undefined> {
   if (!pool) return store.appointments.get(id);
-  const result = await pool.query<AppointmentRow>("SELECT * FROM appointments WHERE id = $1", [id]);
+  const result = await pool.query<AppointmentRow>("SELECT * FROM app_appointments WHERE id = $1", [id]);
   return result.rows[0] ? mapAppointment(result.rows[0]) : undefined;
 }
 
@@ -126,7 +126,7 @@ export async function createAppointment(appointment: Appointment): Promise<void>
     return;
   }
   await pool.query(
-    `INSERT INTO appointments
+    `INSERT INTO app_appointments
       (id, user_id, doctor_id, appointment_date, appointment_time, status, created_at)
      VALUES ($1, $2, $3, $4, $5, $6, $7)`,
     [
@@ -149,7 +149,7 @@ export async function updateAppointment(appointment: Appointment): Promise<boole
     return true;
   }
   const result = await pool.query(
-    "UPDATE appointments SET status = $1 WHERE id = $2 AND user_id = $3 AND status = 'confirmed'",
+    "UPDATE app_appointments SET status = $1 WHERE id = $2 AND user_id = $3 AND status = 'confirmed'",
     [appointment.status, appointment.id, appointment.userId],
   );
   return result.rowCount === 1;

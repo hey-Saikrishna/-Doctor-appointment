@@ -35,7 +35,7 @@ export async function initializeDatabase(): Promise<void> {
     )
   `);
   await pool.query(`
-    CREATE TABLE IF NOT EXISTS appointments (
+    CREATE TABLE IF NOT EXISTS app_appointments (
       id UUID PRIMARY KEY,
       user_id UUID NOT NULL REFERENCES app_users(id),
       doctor_id TEXT NOT NULL,
@@ -46,8 +46,8 @@ export async function initializeDatabase(): Promise<void> {
     )
   `);
   await pool.query(`
-    CREATE UNIQUE INDEX IF NOT EXISTS appointments_active_slot_unique
-      ON appointments (doctor_id, appointment_date, appointment_time)
+    CREATE UNIQUE INDEX IF NOT EXISTS app_appointments_active_slot_unique
+      ON app_appointments (doctor_id, appointment_date, appointment_time)
       WHERE status = 'confirmed'
   `);
 
