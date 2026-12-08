@@ -1,9 +1,8 @@
 # Doctor Appointment Booking
 
-Responsive React + TypeScript frontend and Express + TypeScript API. The API uses
-in-memory repositories for local development; **accounts, sessions, and
-appointments are cleared when the API restarts**. This is not a production
-persistence or authentication deployment.
+Responsive React + TypeScript frontend and Express + TypeScript API. The API
+uses PostgreSQL for accounts and appointments when `DATABASE_URL` is set;
+otherwise local development uses in-memory storage.
 
 ## Requirements
 
@@ -12,9 +11,9 @@ persistence or authentication deployment.
 
 ## Local setup
 
-1. Copy `.env.example` to `.env` and set a private `JWT_SECRET` for local use.
-   The PostgreSQL value is a database-team example only; the app does not read
-   it or connect to a database.
+1. Copy `.env.example` to `.env`, set a private `JWT_SECRET`, and set
+   `DATABASE_URL` to your PostgreSQL connection string. Keep `.env` private and
+   never commit database credentials.
 2. Install and start the API:
 
    ```sh
@@ -32,8 +31,10 @@ persistence or authentication deployment.
 
    Open the URL printed by Vite (normally `http://localhost:5173`).
 
-Sample doctors are application fixtures. Create an account in the UI to book
-appointments. No database is required for local run.
+The API creates the `doctor_profiles`, `app_users`, and `appointments` tables and the
+active-slot uniqueness index at startup. It syncs the sample doctor fixtures
+into PostgreSQL on startup. Without `DATABASE_URL`, the API uses temporary
+in-memory data and the same doctor fixtures.
 
 ## Tests and build
 
@@ -45,7 +46,7 @@ npm --prefix services/web run build
 
 The backend tests cover signup/login/logout, protected routes and appointment
 ownership, input validation, and preventing two active bookings for the same
-doctor/date/time. In-memory data and bearer tokens are intentionally ephemeral.
+doctor/date/time. Tests use the in-memory store.
 
 ## API
 
@@ -63,10 +64,8 @@ doctor/date/time. In-memory data and bearer tokens are intentionally ephemeral.
 | POST | `/api/appointments` | Authenticated | Book `{ doctorId, date, time }` |
 | DELETE | `/api/appointments/:id` | Authenticated | Cancel own appointment |
 
-## PostgreSQL hand-off boundary
-
-`services/api/src/database/connection.example.ts` is an unconnected template
-for the database team. There is deliberately no database client dependency,
-database connection at runtime, schema, migration, or SQL seed data in this
-project. Replacing the memory repository and defining production persistence
-are separate database-team work.
+PostgreSQL stores doctor profiles, user accounts, and appointments. Doctor
+fixtures are upserted at startup, so changes to fixture data update the seeded
+profiles. Production startup requires both `JWT_SECRET` and `DATABASE_URL`.
+Active bearer tokens are held in memory and are invalidated when the API
+process restarts.

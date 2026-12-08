@@ -41,6 +41,20 @@ describe("authentication and authorization", () => {
   });
 });
 
+describe("doctor directory", () => {
+  it("lists doctors, filters by specialty, and returns a doctor profile", async () => {
+    const allDoctors = await request(app).get("/api/doctors").expect(200);
+    expect(allDoctors.body.doctors).toHaveLength(6);
+
+    const cardiologists = await request(app).get("/api/doctors?specialty=Cardiology").expect(200);
+    expect(cardiologists.body.doctors).toHaveLength(1);
+    expect(cardiologists.body.doctors[0].id).toBe("dr-james-wilson");
+
+    const profile = await request(app).get("/api/doctors/dr-james-wilson").expect(200);
+    expect(profile.body.doctor.name).toBe("Dr. James Wilson");
+  });
+});
+
 describe("appointment ownership, validation, and conflicts", () => {
   const futureDate = () => {
     const date = new Date();
