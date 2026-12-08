@@ -69,10 +69,10 @@ function App() {
     try {
       const result = await api.appointments();
       setAppointments(result.appointments);
-    } catch {
+    } catch (reason) {
       setAppointments([]);
-      session.clear();
-      setUser(null);
+      if (!session.getToken()) setUser(null);
+      setError(reason instanceof Error ? reason.message : "Unable to load appointments.");
     }
   }
 
@@ -80,7 +80,10 @@ function App() {
   useEffect(() => {
     const token = session.getToken();
     if (!token) return;
-    void api.me().then((result) => setUser(result.user)).catch(() => session.clear());
+    void api.me().then((result) => setUser(result.user)).catch((reason) => {
+      if (!session.getToken()) return;
+      setError(reason instanceof Error ? reason.message : "Unable to restore your session.");
+    });
   }, []);
   useEffect(() => { if (user) void loadAppointments(); }, [user]);
 

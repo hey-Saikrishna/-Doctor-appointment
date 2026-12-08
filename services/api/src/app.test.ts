@@ -99,6 +99,7 @@ describe("appointment ownership, validation, and conflicts", () => {
     const ownAppointments = await request(app).get("/api/appointments").set("Authorization", `Bearer ${tokenOne}`);
     const otherAppointments = await request(app).get("/api/appointments").set("Authorization", `Bearer ${tokenTwo}`);
     expect(ownAppointments.body.appointments).toHaveLength(1);
+    expect(ownAppointments.body.appointments[0].date).toBe(booking.date);
     expect(otherAppointments.body.appointments).toHaveLength(0);
   });
 

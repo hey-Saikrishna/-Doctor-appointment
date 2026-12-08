@@ -110,13 +110,22 @@ export async function createUser(user: User): Promise<void> {
 
 export async function listAppointments(): Promise<Appointment[]> {
   if (!pool) return [...store.appointments.values()];
-  const result = await pool.query<AppointmentRow>("SELECT * FROM app_appointments");
+  const result = await pool.query<AppointmentRow>(
+    `SELECT id, user_id, doctor_id, appointment_date::text AS appointment_date,
+      appointment_time::text AS appointment_time, status, created_at
+     FROM app_appointments`,
+  );
   return result.rows.map(mapAppointment);
 }
 
 export async function findAppointment(id: string): Promise<Appointment | undefined> {
   if (!pool) return store.appointments.get(id);
-  const result = await pool.query<AppointmentRow>("SELECT * FROM app_appointments WHERE id = $1", [id]);
+  const result = await pool.query<AppointmentRow>(
+    `SELECT id, user_id, doctor_id, appointment_date::text AS appointment_date,
+      appointment_time::text AS appointment_time, status, created_at
+     FROM app_appointments WHERE id = $1`,
+    [id],
+  );
   return result.rows[0] ? mapAppointment(result.rows[0]) : undefined;
 }
 
