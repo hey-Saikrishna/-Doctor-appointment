@@ -1,5 +1,15 @@
 # Doctor Appointment Booking
 
+
+
+The application is made of three main components:
+
+Component	             Technology	                                  Purpose
+
+Frontend    	   React + TypeScript + Vite	                      User interface
+Backend	        Node.js + Express + TypeScript	                Business logic and APIs
+Database	               PostgreSQL	                       Stores users, doctors and appointments
+
 Responsive React + TypeScript frontend and Express + TypeScript API. The API
 uses PostgreSQL for accounts and appointments when `DATABASE_URL` is set;
 otherwise local development uses in-memory storage.
